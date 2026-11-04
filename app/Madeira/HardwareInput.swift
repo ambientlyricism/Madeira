@@ -1136,6 +1136,15 @@ final class HardwareInput: ObservableObject {
         input.keyChangedHandler = { [weak self] _, _, code, pressed in
             self?.key(code, pressed)
         }
+        kb.keyboardInput?.button(forKeyCode: .leftGUI)?.valueChangedHandler = {
+            (_ button: GCDeviceButtonInput, _ value: Float, _ pressed: Bool) -> Void in
+                if pressed {
+                    winios_pointer(0, 0, 0x0002, 0)
+                }
+                else {
+                    winios_pointer(0, 0, 0x0004, 0)
+                }
+        }
         if !keyboardConnected {
             keyboardConnected = true
             log("keyboard connected: \(kb.vendorName ?? "keyboard")")
@@ -1311,7 +1320,7 @@ final class HardwareInput: ObservableObject {
         }
         m.scroll.valueChangedHandler = { [weak self] _, x, y in
             let wheel = GCMouseWheel.axes(Double(x), Double(y))
-            self?.scrolled(wheel.dx, wheel.dy)
+            self?.scrolled(-wheel.dx, wheel.dy)
         }
         noteMousePresent()
         if fresh {
